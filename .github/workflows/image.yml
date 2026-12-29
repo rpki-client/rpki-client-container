@@ -13,7 +13,14 @@ on:
 permissions: {}
 
 jobs:
+  shellcheck:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/lint.yml
+    with:
+      shellcheck-only: true
   main:
+    needs: shellcheck
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -24,6 +31,8 @@ jobs:
           persist-credentials: false
       - name: Prepare
         id: prep
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           DOCKER_IMAGE=rpki/rpki-client
           QUAY_IMAGE=quay.io/rpki/rpki-client
@@ -38,7 +47,7 @@ jobs:
           elif [[ ${GITHUB_REF} == refs/heads/* ]]; then
             TAG=$(echo ${GITHUB_REF#refs/heads/} | sed -r 's#/+#-#g')
             PORTABLE_COMMIT=${TAG}
-            if [ "${{ github.event.repository.default_branch }}" = "${TAG}" ]; then
+            if [ "${DEFAULT_BRANCH}" = "${TAG}" ]; then
               TAG=edge
               PORTABLE_COMMIT=master
             fi

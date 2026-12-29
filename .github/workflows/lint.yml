@@ -24,6 +24,11 @@ on:
   pull_request:
     branches: [ "master" ]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      shellcheck-only:
+        type: boolean
+        default: false
 
 concurrency:
   group: "${{ github.workflow }}-${{ github.event.number || github.ref }}"
@@ -54,6 +59,7 @@ jobs:
 
   hadolint:
     name: "hadolint"
+    if: ${{ !inputs.shellcheck-only }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -67,3 +73,21 @@ jobs:
         uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
         with:
           dockerfile: Dockerfile
+
+  zizmor:
+    name: "zizmor"
+    if: ${{ !inputs.shellcheck-only }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: "Checkout repository"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Run zizmor"
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false
+          online-audits: false
