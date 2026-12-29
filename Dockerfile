@@ -46,7 +46,7 @@ RUN set -x && \
   apk --no-cache upgrade && \
   apk --no-cache add ${BUILDREQ} expat haproxy libretls multirun musl-fts netcat-openbsd openssl rsync tzdata zlib && \
   cd /tmp/ && \
-  if [ -z "${PORTABLE_GIT}" -a -z "${PORTABLE_COMMIT}" -a -z "${OPENBSD_GIT}" -a -z "${OPENBSD_COMMIT}" ]; then \
+  if [ -z "${PORTABLE_GIT}" ] && [ -z "${PORTABLE_COMMIT}" ] && [ -z "${OPENBSD_GIT}" ] && [ -z "${OPENBSD_COMMIT}" ]; then \
     wget "https://ftp.openbsd.org/pub/OpenBSD/rpki-client/rpki-client-${VERSION}.tar.gz" && \
     wget https://ftp.openbsd.org/pub/OpenBSD/rpki-client/SHA256.sig && \
     signify -C -p /rpki-client.pub -x SHA256.sig "rpki-client-${VERSION}.tar.gz" && \

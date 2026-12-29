@@ -44,7 +44,7 @@ jobs:
           persist-credentials: false
 
       - name: "Run shellcheck"
-        run: git ls-files -z '*.sh' | xargs -0 -r shellcheck -e SC1091
+        run: git ls-files -z '*.sh' | xargs -0 -r shellcheck
 
       - name: "Enforce max 79 characters per line"
         run: |
